@@ -1,2 +1,7 @@
-# web-development-lab5
-Лабораторная работа №5 по дисциплине «Разработка web-приложений»
+# Typescript 
+
+Template for README.md. 
+
+# About
+
+To-do project
