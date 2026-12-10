@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "server": "json-server --watch server/db.json --port 3001 --delay 300",
     "server:chaos": "json-server --watch server/db.json --port 3001 --middlewares server/chaos.cjs",
-    "db:reset": "node server/reset-db.cjs"
+    "db:reset": "node server/reset-db.cjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.5.0",
