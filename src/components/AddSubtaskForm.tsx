@@ -1,13 +1,18 @@
-import { useState } from 'react';
-import { useAppDispatch } from '../app/hooks.js';
-import { executeCommand } from '../features/history/historyThunks.js';
-import { makeAddSubtaskCommand } from '../features/history/commands.js';
+import { useState, type FormEvent } from 'react';
+import { useAppDispatch } from '../app/hooks';
+import { executeCommand } from '../features/history/historyThunks';
+import { makeAddSubtaskCommand } from '../features/history/commands';
+import type { Task } from '../types/schemas';
 
-export function AddSubtaskForm({ task }) {
+type AddSubtaskFormProps = {
+  task: Task;
+};
+
+export function AddSubtaskForm({ task }: AddSubtaskFormProps) {
   const [title, setTitle] = useState('');
   const dispatch = useAppDispatch();
 
-  function handleSubmit(e) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const trimmed = title.trim();
     if (!trimmed) return;
