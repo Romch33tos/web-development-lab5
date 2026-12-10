@@ -1,11 +1,18 @@
-import { useAppDispatch } from '../app/hooks.js';
-import { executeCommand } from '../features/history/historyThunks.js';
+import type { ChangeEvent } from 'react';
+import { useAppDispatch } from '../app/hooks';
+import { executeCommand } from '../features/history/historyThunks';
 import {
   makeToggleSubtaskCommand,
   makeRemoveSubtaskCommand,
-} from '../features/history/commands.js';
+} from '../features/history/commands';
+import type { Task, Subtask } from '../types/schemas';
 
-export function SubtaskItem({ task, subtask }) {
+type SubtaskItemProps = {
+  task: Task;
+  subtask: Subtask;
+};
+
+export function SubtaskItem({ task, subtask }: SubtaskItemProps) {
   const dispatch = useAppDispatch();
 
   function handleToggle() {
