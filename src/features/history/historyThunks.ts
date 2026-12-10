@@ -7,10 +7,31 @@ import {
   historyPending,
   historyFailed,
 } from './historySlice.js';
+import type { AppDispatch, RootState } from '../../app/hooks';
+import type { Step, Command } from './commands';
 
-async function runStep(dispatch, step) {
-  const { endpoint, arg } = step;
-  const promise = dispatch(apiSlice.endpoints[endpoint].initiate(arg));
+async function runStep(dispatch: AppDispatch, step: Step) {
+  let promise;
+
+  switch (step.endpoint) {
+    case 'addTask':
+      promise = dispatch(apiSlice.endpoints.addTask.initiate(step.arg));
+      break;
+    case 'deleteTask':
+      promise = dispatch(apiSlice.endpoints.deleteTask.initiate(step.arg));
+      break;
+    case 'updateTask':
+      promise = dispatch(apiSlice.endpoints.updateTask.initiate(step.arg));
+      break;
+    case 'renameList':
+      promise = dispatch(apiSlice.endpoints.renameList.initiate(step.arg));
+      break;
+    default: {
+      const _exhaustiveCheck: never = step;
+      return _exhaustiveCheck;
+    }
+  }
+
   try {
     await promise.unwrap();
   } finally {
@@ -18,8 +39,8 @@ async function runStep(dispatch, step) {
   }
 }
 
-export function executeCommand(command) {
-  return async (dispatch, getState) => {
+export function executeCommand(command: Command) {
+  return async (dispatch: AppDispatch, getState: () => RootState) => {
     if (getState().history.isPending) return;
     dispatch(historyPending());
     try {
@@ -33,7 +54,7 @@ export function executeCommand(command) {
 }
 
 export function undo() {
-  return async (dispatch, getState) => {
+  return async (dispatch: AppDispatch, getState: () => RootState) => {
     const state = getState();
     if (state.history.isPending) return;
     const command = state.history.past[state.history.past.length - 1];
@@ -51,7 +72,7 @@ export function undo() {
 }
 
 export function redo() {
-  return async (dispatch, getState) => {
+  return async (dispatch: AppDispatch, getState: () => RootState) => {
     const state = getState();
     if (state.history.isPending) return;
     const command = state.history.future[state.history.future.length - 1];
