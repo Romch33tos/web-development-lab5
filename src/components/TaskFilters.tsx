@@ -4,13 +4,13 @@ const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'active', label: 'Active' },
   { key: 'done', label: 'Done' },
-];
+] as const;
 
 export function TaskFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const current = searchParams.get('filter') || 'all';
 
-  function setFilter(key) {
+  function setFilter(key: string) {
     const next = new URLSearchParams(searchParams);
     if (key === 'all') {
       next.delete('filter');
