@@ -1,0 +1,7 @@
+{
+  "port": 3001,
+  "host": "localhost",
+  "delay": 300,
+  "noCors": false,
+  "watch": true
+}

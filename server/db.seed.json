@@ -1,0 +1,61 @@
+{
+  "lists": [
+    { "id": "list-1", "title": "Работа" },
+    { "id": "list-2", "title": "Дом" }
+  ],
+  "tasks": [
+    {
+      "id": "task-1",
+      "listId": "list-1",
+      "title": "Подготовить отчёт",
+      "body": "Квартальный отчёт по проекту",
+      "done": false,
+      "createdAt": 1700000000001,
+      "subtasks": [
+        { "id": "sub-1", "title": "Собрать данные", "done": true },
+        { "id": "sub-2", "title": "Сверстать таблицы", "done": false }
+      ]
+    },
+    {
+      "id": "task-2",
+      "listId": "list-1",
+      "title": "Созвон с командой",
+      "body": "",
+      "done": true,
+      "createdAt": 1700000000002,
+      "subtasks": []
+    },
+    {
+      "id": "task-3",
+      "listId": "list-1",
+      "title": "Ревью пул-реквеста",
+      "body": "Проверить PR #42",
+      "done": false,
+      "createdAt": 1700000000003,
+      "subtasks": [
+        { "id": "sub-3", "title": "Прочитать дифф", "done": false }
+      ]
+    },
+    {
+      "id": "task-4",
+      "listId": "list-2",
+      "title": "Купить продукты",
+      "body": "Молоко, хлеб, яйца",
+      "done": false,
+      "createdAt": 1700000000004,
+      "subtasks": [
+        { "id": "sub-4", "title": "Молоко", "done": false },
+        { "id": "sub-5", "title": "Хлеб", "done": true }
+      ]
+    },
+    {
+      "id": "task-5",
+      "listId": "list-2",
+      "title": "Помыть посуду",
+      "body": "",
+      "done": false,
+      "createdAt": 1700000000005,
+      "subtasks": []
+    }
+  ]
+}
