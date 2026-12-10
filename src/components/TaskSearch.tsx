@@ -1,4 +1,10 @@
-export function TaskSearch({ value, onChange, resultCount }) {
+type TaskSearchProps = {
+  value: string;
+  onChange: (value: string) => void;
+  resultCount: number;
+};
+
+export function TaskSearch({ value, onChange, resultCount }: TaskSearchProps) {
   return (
     <div className="task-search">
       <label className="visually-hidden" htmlFor="task-search-input">
