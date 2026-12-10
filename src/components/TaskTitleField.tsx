@@ -1,9 +1,14 @@
-import { useState } from 'react';
-import { useAppDispatch } from '../app/hooks.js';
-import { executeCommand } from '../features/history/historyThunks.js';
-import { makeRenameTaskCommand } from '../features/history/commands.js';
+import { useState, type KeyboardEvent } from 'react';
+import { useAppDispatch } from '../app/hooks';
+import { executeCommand } from '../features/history/historyThunks';
+import { makeRenameTaskCommand } from '../features/history/commands';
+import type { Task } from '../types/schemas';
 
-export function TaskTitleField({ task }) {
+type TaskTitleFieldProps = {
+  task: Task;
+};
+
+export function TaskTitleField({ task }: TaskTitleFieldProps) {
   const dispatch = useAppDispatch();
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState(task.title);
@@ -21,7 +26,7 @@ export function TaskTitleField({ task }) {
     setIsEditing(false);
   }
 
-  function handleKeyDown(e) {
+  function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Enter') {
       e.preventDefault();
       save();
