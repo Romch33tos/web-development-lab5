@@ -1,6 +1,11 @@
-import { SubtaskItem } from './SubtaskItem.jsx';
+import { SubtaskItem } from './SubtaskItem';
+import type { Task } from '../types/schemas';
 
-export function SubtaskList({ task }) {
+type SubtaskListProps = {
+  task: Task;
+};
+
+export function SubtaskList({ task }: SubtaskListProps) {
   if (task.subtasks.length === 0) return null;
 
   return (
