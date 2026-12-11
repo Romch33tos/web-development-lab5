@@ -1,15 +1,19 @@
 import { Link, useParams, useSearchParams } from 'react-router';
-import { useGetTasksQuery } from '../api/apiSlice.js';
-import { TaskTitleField } from './TaskTitleField.jsx';
-import { TaskDescriptionField } from './TaskDescriptionField.jsx';
-import { SubtaskList } from './SubtaskList.jsx';
-import { AddSubtaskForm } from './AddSubtaskForm.jsx';
-import { usePageFocus } from '../hooks/usePageFocus.js';
+import { useGetTasksQuery } from '../api/apiSlice';
+import { TaskTitleField } from './TaskTitleField';
+import { TaskDescriptionField } from './TaskDescriptionField';
+import { SubtaskList } from './SubtaskList';
+import { AddSubtaskForm } from './AddSubtaskForm';
+import { usePageFocus } from '../hooks/usePageFocus';
+import { useAppDispatch } from '../app/hooks';
+import { executeCommand } from '../features/history/historyThunks';
+import type { Priority } from '../types/schemas';
 
 export function TaskCard() {
-  const { listId, taskId } = useParams();
+  const { listId = '', taskId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const headingRef = usePageFocus();
+  const dispatch = useAppDispatch();
 
   const { task, isLoading, isError } = useGetTasksQuery(listId, {
     selectFromResult: ({ data, isLoading, isError }) => ({
@@ -52,6 +56,28 @@ export function TaskCard() {
   const done = task.subtasks.filter((s) => s.done).length;
   const total = task.subtasks.length;
 
+  function handlePriorityChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    if (!task) return;
+    const newPriority = e.target.value as Priority;
+    dispatch(executeCommand({
+      id: crypto.randomUUID(),
+      label: `Изменение приоритета «${task.title}»`,
+      do: { endpoint: 'updateTask', arg: { id: task.id, listId: task.listId, changes: { priority: newPriority } } },
+      undo: { endpoint: 'updateTask', arg: { id: task.id, listId: task.listId, changes: { priority: task.priority } } },
+    }));
+  }
+
+  function handleDueDateChange(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!task) return;
+    const newDate = e.target.value || null;
+    dispatch(executeCommand({
+      id: crypto.randomUUID(),
+      label: `Изменение срока «${task.title}»`,
+      do: { endpoint: 'updateTask', arg: { id: task.id, listId: task.listId, changes: { dueDate: newDate } } },
+      undo: { endpoint: 'updateTask', arg: { id: task.id, listId: task.listId, changes: { dueDate: task.dueDate } } },
+    }));
+  }
+
   return (
     <section className="task-card" aria-labelledby="task-card-title">
       <h2 id="task-card-title" className="visually-hidden" tabIndex={-1} ref={headingRef}>
@@ -59,6 +85,26 @@ export function TaskCard() {
       </h2>
       <TaskTitleField task={task} />
       <TaskDescriptionField task={task} />
+
+      <div className="task-card__meta-controls">
+        <div>
+          <label htmlFor="task-priority">Приоритет:</label>
+          <select id="task-priority" value={task.priority} onChange={handlePriorityChange}>
+            <option value="low">Низкий</option>
+            <option value="medium">Средний</option>
+            <option value="high">Высокий</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="task-due">Срок:</label>
+          <input
+            id="task-due"
+            type="date"
+            value={task.dueDate || ''}
+            onChange={handleDueDateChange}
+          />
+        </div>
+      </div>
 
       <h3 className="task-card__subtitle">Subtasks</h3>
       {total > 0 && (
