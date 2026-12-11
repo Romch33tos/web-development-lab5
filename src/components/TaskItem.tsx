@@ -1,26 +1,33 @@
 import { Link, useSearchParams, useNavigate } from 'react-router';
-import { useAppDispatch } from '../app/hooks.js';
-import { executeCommand } from '../features/history/historyThunks.js';
+import { useAppDispatch } from '../app/hooks';
+import { executeCommand } from '../features/history/historyThunks';
 import {
   makeToggleTaskCommand,
   makeDeleteTaskCommand,
-} from '../features/history/commands.js';
-import { notify } from '../features/notifications/uiSlice.js';
+} from '../features/history/commands';
+import { notify } from '../features/notifications/uiSlice';
+import { isOverdue, formatDue } from '../utils/date';
+import type { Task } from '../types/schemas';
 
-export function TaskItem({ task }) {
+type TaskItemProps = {
+  task: Task;
+};
+
+export function TaskItem({ task }: TaskItemProps) {
   const dispatch = useAppDispatch();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const doneSubtasks = task.subtasks.filter((s) => s.done).length;
   const totalSubtasks = task.subtasks.length;
+  const overdue = isOverdue(task);
 
-  function handleToggle(e) {
+  function handleToggle(e: React.MouseEvent) {
     e.stopPropagation();
     dispatch(executeCommand(makeToggleTaskCommand(task)));
   }
 
-  function handleRemove(e) {
+  function handleRemove(e: React.MouseEvent) {
     e.stopPropagation();
     dispatch(executeCommand(makeDeleteTaskCommand(task)));
     dispatch(
@@ -38,7 +45,7 @@ export function TaskItem({ task }) {
 
   return (
     <li className={task.done ? 'task task--done' : 'task'}>
-      <div className="task__inner" onClick={() => navigate(taskLink)} style={{ cursor: 'pointer' }}>
+      <div className="task" onClick={() => navigate(taskLink)} style={{ cursor: 'pointer' }}>
         <input
           className="task__check"
           type="checkbox"
@@ -50,13 +57,24 @@ export function TaskItem({ task }) {
         <div className="task__content">
           <h3 className="task__title">
             {task.title}
+            {task.priority === 'high' && <span className="task__priority" title="Высокий приоритет"> 🔴</span>}
+            {task.priority === 'medium' && <span className="task__priority" title="Средний приоритет"> 🟡</span>}
+            {task.priority === 'low' && <span className="task__priority" title="Низкий приоритет"> 🟢</span>}
           </h3>
           {task.body && <p className="task__body">{task.body}</p>}
-          {totalSubtasks > 0 && (
-            <p className="task__progress">
-              {doneSubtasks}/{totalSubtasks}
-            </p>
-          )}
+          
+          <div className="task__meta">
+             {task.dueDate && (
+              <time dateTime={task.dueDate} className={overdue ? 'task__due task__due--overdue' : 'task__due'}>
+                до {formatDue(task.dueDate)} {overdue && <strong>(просрочено)</strong>}
+              </time>
+            )}
+            {totalSubtasks > 0 && (
+              <p className="task__progress">
+                Подзадачи: {doneSubtasks}/{totalSubtasks}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="task__actions" onClick={(e) => e.stopPropagation()}>
