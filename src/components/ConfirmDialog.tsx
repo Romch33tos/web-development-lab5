@@ -1,7 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 
-export function ConfirmDialog({ isOpen, title, onConfirm, onCancel }) {
-  const dialogRef = useRef(null);
+type ConfirmDialogProps = {
+  isOpen: boolean;
+  title: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+export function ConfirmDialog({ isOpen, title, onConfirm, onCancel }: ConfirmDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -14,7 +21,7 @@ export function ConfirmDialog({ isOpen, title, onConfirm, onCancel }) {
     }
   }, [isOpen]);
 
-  function handleBackdropClick(e) {
+  function handleBackdropClick(e: MouseEvent<HTMLDialogElement>) {
     if (e.target === dialogRef.current) {
       onCancel();
     }
