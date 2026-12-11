@@ -1,5 +1,5 @@
 import { Navigate, Link } from 'react-router';
-import { useGetListsQuery } from '../api/apiSlice.js';
+import { useGetListsQuery } from '../api/apiSlice';
 
 export function HomePage() {
   const { data: lists = [], isLoading, isError, refetch } = useGetListsQuery();
@@ -25,7 +25,7 @@ export function HomePage() {
   }
 
   if (lists.length > 0) {
-    return <Navigate to={`/lists/${lists[0].id}`} replace />;
+    return <Navigate to={`/lists/${lists[0]?.id}`} replace />;
   }
 
   return (
