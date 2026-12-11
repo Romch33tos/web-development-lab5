@@ -1,6 +1,6 @@
-import { ListNav } from './ListNav.jsx';
-import { AddListForm } from './AddListForm.jsx';
-import { ThemeToggle } from './ThemeToggle.jsx';
+import { ListNav } from './ListNav';
+import { AddListForm } from './AddListForm';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Sidebar() {
   return (
