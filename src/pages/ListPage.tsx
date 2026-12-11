@@ -1,24 +1,38 @@
 import { useMemo, useState } from 'react';
 import { Link, Outlet, useParams, useSearchParams } from 'react-router';
-import { useGetListsQuery, useGetTasksQuery } from '../api/apiSlice.js';
-import { useDebounce } from '../hooks/useDebounce.js';
-import { AddTaskForm } from '../components/AddTaskForm.jsx';
-import { TaskFilters } from '../components/TaskFilters.jsx';
-import { TaskSearch } from '../components/TaskSearch.jsx';
-import { TaskList } from '../components/TaskList.jsx';
-import { ListHeader } from '../components/ListHeader.jsx';
+import { useGetListsQuery, useGetTasksQuery } from '../api/apiSlice';
+import { useDebounce } from '../hooks/useDebounce';
+import { AddTaskForm } from '../components/AddTaskForm';
+import { TaskFilters } from '../components/TaskFilters';
+import { TaskSearch } from '../components/TaskSearch';
+import { TaskList } from '../components/TaskList';
+import { ListHeader } from '../components/ListHeader';
+import { sortTasks, isSortKey, SORT_KEYS } from '../utils/sortTasks';
+import type { Task } from '../types/schemas';
 
 const FILTERS = {
   all: () => true,
-  active: (t) => !t.done,
-  done: (t) => t.done,
+  active: (t: Task) => !t.done,
+  done: (t: Task) => t.done,
 };
 
-export function ListPage({ listId }) {
+const SORT_LABELS: Record<string, string> = {
+  created: 'По дате',
+  priority: 'По приоритету',
+  due: 'По сроку',
+  title: 'По названию',
+};
+
+export function ListPage({ listId }: { listId?: string }) {
   const params = useParams();
-  const id = listId || params.listId;
-  const [searchParams] = useSearchParams();
-  const filter = searchParams.get('filter') || 'all';
+  const id = listId || params.listId || '';
+  const [searchParams, setSearchParams] = useSearchParams();
+  
+  const filterKey = searchParams.get('filter') || 'all';
+  const filter = filterKey in FILTERS ? filterKey : 'all';
+  const sortParam = searchParams.get('sort');
+  const sort = isSortKey(sortParam) ? sortParam : 'created';
+
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 300);
 
@@ -28,13 +42,21 @@ export function ListPage({ listId }) {
   const list = lists.find((l) => l.id === id);
 
   const visibleTasks = useMemo(() => {
-    const filterFn = FILTERS[filter] ?? FILTERS.all;
+    const filterFn = FILTERS[filter as keyof typeof FILTERS] ?? FILTERS.all;
     const needle = debouncedQuery.trim().toLowerCase();
 
-    return listTasks
+    const filtered = listTasks
       .filter(filterFn)
       .filter((t) => t.title.toLowerCase().includes(needle));
-  }, [listTasks, filter, debouncedQuery]);
+      
+    return sortTasks(filtered, sort);
+  }, [listTasks, filter, debouncedQuery, sort]);
+
+  function handleSortChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const next = new URLSearchParams(searchParams);
+    next.set('sort', e.target.value);
+    setSearchParams(next);
+  }
 
   if (listsLoading || tasksLoading) {
     return (
@@ -77,11 +99,15 @@ export function ListPage({ listId }) {
       <AddTaskForm listId={id} />
       <div className="list-toolbar">
         <TaskFilters />
-        <TaskSearch
-          value={query}
-          onChange={setQuery}
-          resultCount={visibleTasks.length}
-        />
+        <div className="task-sort">
+          <label className="visually-hidden" htmlFor="task-sort-select">Сортировка</label>
+          <select id="task-sort-select" value={sort} onChange={handleSortChange} className="add-list-form__input">
+            {SORT_KEYS.map((key) => (
+              <option key={key} value={key}>{SORT_LABELS[key]}</option>
+            ))}
+          </select>
+        </div>
+        <TaskSearch value={query} onChange={setQuery} resultCount={visibleTasks.length} />
       </div>
 
       {isEmptyList && (
