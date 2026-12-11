@@ -1,4 +1,3 @@
-import type { ChangeEvent } from 'react';
 import { useAppDispatch } from '../app/hooks';
 import { executeCommand } from '../features/history/historyThunks';
 import {
