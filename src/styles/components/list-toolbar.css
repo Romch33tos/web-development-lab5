@@ -1,0 +1,42 @@
+.list-toolbar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.task-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Контейнер поиска */
+.task-search {
+  flex: 1;
+  min-width: 150px;
+  max-width: 250px;
+}
+
+/* Сброс стилей браузера для поля поиска (type="search") */
+.task-search input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.task-search input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+@media (max-width: 767px) {
+  .list-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .task-search {
+    max-width: 100%;
+  }
+}
