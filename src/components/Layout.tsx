@@ -1,8 +1,8 @@
 import { Outlet } from 'react-router';
-import { Sidebar } from './Sidebar.jsx';
-import { HistoryControls } from '../features/history/HistoryControls.jsx';
-import { Notifications } from '../features/notifications/Notifications.jsx';
-import { useHistoryHotkeys } from '../features/history/useHistoryHotkeys.js';
+import { Sidebar } from './Sidebar';
+import { HistoryControls } from '../features/history/HistoryControls';
+import { Notifications } from '../features/notifications/Notifications';
+import { useHistoryHotkeys } from '../features/history/useHistoryHotkeys';
 
 export function Layout() {
   useHistoryHotkeys();
