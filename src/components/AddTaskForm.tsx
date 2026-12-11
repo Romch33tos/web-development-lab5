@@ -1,15 +1,22 @@
-import { useState } from 'react';
-import { useAppDispatch } from '../app/hooks.js';
-import { executeCommand } from '../features/history/historyThunks.js';
-import { makeAddTaskCommand } from '../features/history/commands.js';
+import { useState, type FormEvent } from 'react';
+import { useAppDispatch } from '../app/hooks';
+import { executeCommand } from '../features/history/historyThunks';
+import { makeAddTaskCommand } from '../features/history/commands';
+import type { Priority } from '../types/schemas';
 
-export function AddTaskForm({ listId }) {
+type AddTaskFormProps = {
+  listId: string;
+};
+
+export function AddTaskForm({ listId }: AddTaskFormProps) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [priority, setPriority] = useState<Priority>('medium');
+  const [dueDate, setDueDate] = useState('');
   const [error, setError] = useState('');
   const dispatch = useAppDispatch();
 
-  function handleSubmit(event) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = title.trim();
     if (!value) {
@@ -25,10 +32,14 @@ export function AddTaskForm({ listId }) {
       done: false,
       createdAt: Date.now(),
       subtasks: [],
+      priority,
+      dueDate: dueDate || null,
     };
 
     setTitle('');
     setBody('');
+    setPriority('medium');
+    setDueDate('');
     setError('');
     dispatch(executeCommand(makeAddTaskCommand(newTask)));
   }
@@ -63,6 +74,23 @@ export function AddTaskForm({ listId }) {
           placeholder="Task body about this task..."
           onChange={(e) => setBody(e.target.value)}
         />
+        <div className="add-form__meta">
+          <select 
+            value={priority} 
+            onChange={(e) => setPriority(e.target.value as Priority)}
+            aria-label="Приоритет задачи"
+          >
+            <option value="low">Низкий</option>
+            <option value="medium">Средний</option>
+            <option value="high">Высокий</option>
+          </select>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            aria-label="Срок выполнения"
+          />
+        </div>
       </div>
       <button className="add-form__button" type="submit" aria-label="Добавить задачу">
         <span className="add-form__plus" aria-hidden="true"></span>
